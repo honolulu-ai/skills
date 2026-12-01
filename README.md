@@ -1,3 +1,5 @@
+<p align="center"><img src=".claude-plugin/icon.png" width="128" alt="Honolulu AI"></p>
+
 # Honolulu AI Skills
 
 **Makana: skills gifted by Honolulu AI members to the community.**
