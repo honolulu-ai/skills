@@ -1,0 +1,19 @@
+{
+  "name": "honolulu-ai",
+  "owner": {
+    "name": "Honolulu AI",
+    "url": "https://github.com/honolulu-ai"
+  },
+  "metadata": {
+    "description": "Makana: Claude skills gifted by Honolulu AI members to the community.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "honolulu-ai-skills",
+      "source": "./",
+      "description": "Every skill gifted by Honolulu AI members, in one install.",
+      "version": "0.1.0"
+    }
+  ]
+}

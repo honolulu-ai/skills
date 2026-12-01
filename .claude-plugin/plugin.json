@@ -1,0 +1,11 @@
+{
+  "name": "honolulu-ai-skills",
+  "version": "0.1.0",
+  "description": "Every skill gifted by Honolulu AI members, in one install.",
+  "author": {
+    "name": "Honolulu AI"
+  },
+  "homepage": "https://github.com/honolulu-ai/skills",
+  "license": "MIT",
+  "keywords": ["skills", "community", "honolulu"]
+}
