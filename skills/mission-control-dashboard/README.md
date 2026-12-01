@@ -23,7 +23,8 @@ From top to bottom:
 | **Review scores** | A table of scores reviewers give each item on each axis (clarity, accessibility, whatever you choose). |
 | **Team & reporting structure** | An org chart of every agent: role, model, who it reports to, its purpose and its definition of success. A card glows gold while that agent is working and gets a ✓ when its tasks close. |
 
-It refreshes every 2.5 seconds. Everything runs on your own computer; nothing is sent anywhere.
+It refreshes every 2.5 seconds. Everything runs on your own computer, and your project data never leaves it. The only
+outside request is the page loading its fonts from Google Fonts.
 
 ## How it works (the short version)
 
