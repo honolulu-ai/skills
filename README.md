@@ -23,7 +23,7 @@ You can also copy any single folder from `skills/` into `~/.claude/skills/` to u
 
 | Skill | What it does | Gifted by |
 |---|---|---|
-| _None yet. Be the first!_ | | |
+| [mission-control-dashboard](skills/mission-control-dashboard/) | A live browser dashboard to watch a team of Claude agents work: tasks, activity feed, phases, review scores and an org chart that lights up as each agent works. | Miki Hardisty ([@mhardist](https://github.com/mhardist)) |
 
 ## Give a skill
 

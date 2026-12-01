@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Record a review score for mission control. Usage: score <route> <axis> <value>
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+python3 - "$ROOT/ops/scores.json" "${1:?route}" "${2:?axis}" "${3:?value}" <<'PY'
+import json, sys, fcntl
+path, route, axis, value = sys.argv[1:5]
+with open(path, "r+") as f:
+    fcntl.flock(f, fcntl.LOCK_EX)
+    data = json.loads(f.read() or "{}")
+    data.setdefault(route, {})[axis] = value
+    f.seek(0); f.truncate(); f.write(json.dumps(data, indent=1))
+PY

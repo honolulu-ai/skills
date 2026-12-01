@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Set the current phase shown in mission control. Usage: setphase "P3 Page builds"
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+python3 - "$ROOT/ops/phase.json" "${1:?phase}" <<'PY'
+import json, sys
+path, phase = sys.argv[1:3]
+d = json.load(open(path)); d["phase"] = phase
+json.dump(d, open(path, "w"))
+PY

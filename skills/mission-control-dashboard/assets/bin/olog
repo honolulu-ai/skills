@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Append one event to the mission-control feed.
+# Usage: olog <actor> <message> [bead-id] [kind]
+#   kind: info (default) | start | done | review | block | image | deploy
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+python3 - "$ROOT/ops/events.jsonl" "${1:?actor}" "${2:?message}" "${3:-}" "${4:-info}" <<'PY'
+import json, sys, datetime, fcntl
+path, actor, msg, bead, kind = sys.argv[1:6]
+line = json.dumps({"ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                   "actor": actor, "msg": msg, "bead": bead, "kind": kind})
+with open(path, "a") as f:
+    fcntl.flock(f, fcntl.LOCK_EX)
+    f.write(line + "\n")
+PY

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0D0B26;--panel:#16143A;--line:#2A2756;--ink:#FFFDF9;--mute:#A09CC4;
+        --accent:#3A9EE0;--gold:#FFD27A;--coral:#FF5A1F;--ok:#2BC27A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Instrument Sans",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:24px;padding:18px 28px;border-bottom:1px solid var(--line)}
+  h1{font:600 18px "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.01em}
+  h1 b{color:var(--accent)}
+  .goal{color:var(--mute);font-size:13px;flex:1}
+  .clock{font:500 12px 'JetBrains Mono',monospace;color:var(--mute)}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+  .live.down{background:var(--coral)}
+  @keyframes p{50%{opacity:.25}}
+  .phases{display:flex;gap:6px;padding:14px 28px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .ph{flex:1;min-width:120px;padding:8px 10px;border-radius:999px;background:var(--panel);color:var(--mute);font:500 12px 'Instrument Sans';text-align:center;white-space:nowrap}
+  .ph.done{color:var(--accent)} .ph.now{background:var(--accent);color:#0D0B26;font-weight:600}
+  main{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;padding:20px 28px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+  h2{font:600 13px "Bricolage Grotesque";margin:0 0 12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+  h2 span{font:500 12px 'JetBrains Mono';color:var(--accent);text-transform:none;letter-spacing:0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat b{display:block;font:600 28px "Bricolage Grotesque";transition:color .3s} .stat small{color:var(--mute)}
+  .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .team{border:1px solid var(--line);border-radius:12px;padding:12px;background:#110E30}
+  .team h3{font:600 13px "Bricolage Grotesque";margin:0 0 8px;display:flex;justify-content:space-between}
+  .team h3 small{font:400 11px 'JetBrains Mono';color:var(--mute)}
+  .bead{padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+  .bead:first-of-type{border-top:0}
+  .bead .id{font:500 11px 'JetBrains Mono';color:var(--mute)}
+  .who{font:500 11px 'JetBrains Mono';color:var(--accent)}
+  .st{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .st.open{background:var(--mute)} .st.in_progress{background:var(--gold);animation:p 1.4s infinite}
+  .st.closed{background:var(--ok)} .st.blocked{background:var(--coral)}
+  .note{color:var(--mute);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed{max-height:560px;overflow:auto;font-size:12.5px}
+  .ev{display:grid;grid-template-columns:62px 130px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line);animation:in .4s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(-4px)}}
+  .ev time{font:400 11px 'JetBrains Mono';color:var(--mute)}
+  .ev .a{font:500 11.5px 'JetBrains Mono';color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ev.block .a,.ev.block .m{color:var(--coral)} .ev.done .a{color:var(--ok)} .ev.review .a{color:var(--gold)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .shot .frame{height:170px;overflow:hidden;position:relative}
+  .shot iframe{width:1440px;height:1060px;border:0;transform:scale(.16);transform-origin:0 0;pointer-events:none}
+  .shot a{display:block;padding:7px 10px;background:#110E30;color:var(--ink);font:500 12px 'JetBrains Mono';text-decoration:none}
+  .scores table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .scores td,.scores th{padding:5px 6px;border-top:1px solid var(--line);text-align:left}
+  .scores th{color:var(--mute);font-weight:500}
+  .full{grid-column:1/-1} .empty{color:var(--mute);font-size:12.5px}
+  .org .legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin:-4px 0 14px}
+  .org .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .node{min-width:0}
+  .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:12px 0 4px 14px;
+        padding-left:14px;border-left:1px dashed var(--line)}
+  .node.d0>.kids,.node.d1>.kids{grid-template-columns:1fr;}
+  .node.d2>.kids{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#110E30;transition:border-color .3s,background .3s}
+  .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .card b{font:600 13.5px "Bricolage Grotesque"}
+  .chip{font:500 10.5px 'JetBrains Mono';color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .card .role{font-size:12px;color:var(--accent);margin:2px 0 6px}
+  .card .rep{font:400 11px 'JetBrains Mono';color:var(--mute);margin-bottom:6px}
+  .card p{margin:4px 0;font-size:12.5px;color:#D8D5EE}
+  .card p em{font-style:normal;font:600 10.5px 'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+  .card .now{display:none;margin-top:8px;padding:6px 8px;border-radius:8px;background:#2E2614;color:var(--gold);font-size:12px}
+  .node.on>.card{border-color:var(--gold);background:#1C1945}
+  .node.on>.card .now{display:block}
+  .node.on>.card b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:1px;animation:p 1.4s infinite}
+  .node.done>.card{border-color:#1D6B45}
+  .node.done>.card .top b::after{content:' ✓';color:var(--ok)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><b id="ptitle">project</b> · mission control</h1>
+  <div class="goal" id="goal"></div>
+  <div class="clock"><span class="live"></span><span id="clock">connecting…</span></div>
+</header>
+<div class="phases" id="phases"></div>
+<main>
+  <div class="full stats" id="stats"></div>
+  <section><h2>Teams &amp; live work <span id="teamcount"></span></h2><div class="teams" id="teams"></div></section>
+  <section><h2>Activity <span id="evcount"></span></h2><div class="feed" id="feed"></div></section>
+  <section class="full" id="gallerysec" hidden><h2>Output as it lands <span id="pagecount"></span></h2><div class="gallery" id="gallery"></div></section>
+  <section class="full scores"><h2>Review scores <span></span></h2><div id="scores"></div></section>
+  <section class="full org"><h2>Team &amp; reporting structure <span id="orgcount"></span></h2>
+    <div class="legend"><span><i style="background:var(--gold)"></i>working now</span><span><i style="background:#1D6B45"></i>finished tasks</span><span><i style="background:var(--line)"></i>waiting</span></div>
+    <div id="org"></div></section>
+</main>
+<script>
+let PREVIEW = null;   // set from /api/state; null = no preview folder configured
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hhmm = iso => new Date(iso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+let shown = new Set(), framed = '';
+
+function teamOf(b){
+  const l = (b.labels||[]).find(x => x.startsWith('team:'));
+  return l ? l.slice(5) : 'unassigned';
+}
+
+function render(s){
+  document.getElementById('goal').textContent = s.phase.goal || '';
+  document.getElementById('ptitle').textContent = s.phase.title || 'project';
+  document.title = (s.phase.title || 'Project') + ' — mission control';
+  PREVIEW = s.preview_url;
+  document.getElementById('gallerysec').hidden = !PREVIEW;
+  document.getElementById('clock').textContent = 'live · ' + new Date(s.now*1000).toLocaleTimeString();
+  const phases = s.phase.phases || [], cur = s.phase.phase || '';
+  // exact match first, then match on the first word (e.g. "P3" in "P3 Page builds")
+  let ci = phases.indexOf(cur);
+  if (ci < 0) ci = phases.findIndex(p => cur.split(' ')[0] === p.split(' ')[0]);
+  document.getElementById('phases').innerHTML = phases.map((p,i) =>
+    `<div class="ph ${i<ci?'done':i===ci?'now':''}">${esc(p)}</div>`).join('');
+
+  const B = s.beads, by = st => B.filter(b => b.status===st).length;
+  const agents = new Set(B.filter(b => b.status==='in_progress' && b.assignee).map(b => b.assignee));
+  document.getElementById('stats').innerHTML = [
+    [agents.size,'agents working now'],[by('in_progress'),'tasks in progress'],
+    [by('closed')+' / '+B.length,'tasks done'],[s.pages.length,'outputs']]
+    .map(([n,l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join('');
+
+  const teams = {};
+  B.forEach(b => (teams[teamOf(b)] ||= []).push(b));
+  const order = {in_progress:0, blocked:1, open:2, closed:3};
+  const names = Object.keys(teams).sort();
+  document.getElementById('teamcount').textContent = names.length + ' teams';
+  document.getElementById('teams').innerHTML = names.length ? names.map(t => {
+    const list = teams[t].sort((a,b) => (order[a.status]??9)-(order[b.status]??9)).slice(0,6);
+    const done = teams[t].filter(b => b.status==='closed').length;
+    return `<div class="team"><h3>${esc(t)}<small>${done}/${teams[t].length} done</small></h3>` +
+      list.map(b => `<div class="bead"><span class="st ${esc(b.status)}"></span>${esc(b.title)}
+        <div><span class="id">${esc(b.id)}</span> ${b.assignee?`<span class="who">· ${esc(b.assignee)}</span>`:''}</div>
+        ${b.notes?`<div class="note">${esc(b.notes.split('\n').pop())}</div>`:''}</div>`).join('') + '</div>';
+  }).join('') : '<div class="empty">No tasks yet. Agents appear here when they create or claim a bead.</div>';
+
+  const ev = s.events.slice().reverse();
+  document.getElementById('evcount').textContent = s.events.length + ' events';
+  document.getElementById('feed').innerHTML = ev.length ? ev.map(e =>
+    `<div class="ev ${esc(e.kind)}"><time>${hhmm(e.ts)}</time><span class="a">${esc(e.actor)}</span>
+     <span class="m">${esc(e.msg)}${e.bead?` <span class="id">${esc(e.bead)}</span>`:''}</span></div>`).join('')
+    : '<div class="empty">Waiting for the first agent.</div>';
+
+  document.getElementById('pagecount').textContent = s.pages.length + ' pages';
+  const key = s.pages.map(p => p.path + p.mtime).join('|');
+  if (key !== framed){   // only rebuild iframes when a page actually changed
+    framed = key;
+    document.getElementById('gallery').innerHTML = s.pages.length ? s.pages.map(p =>
+      `<div class="shot"><div class="frame"><iframe loading="lazy" src="${PREVIEW}${esc(p.path)}"></iframe></div>
+       <a href="${PREVIEW}${esc(p.path)}" target="_blank">${esc(p.path)}</a></div>`).join('')
+      : '<div class="empty">Output pages appear here, newest first.</div>';
+  }
+
+  const sc = s.scores, pagesScored = Object.keys(sc);
+  const axes = [...new Set(pagesScored.flatMap(p => Object.keys(sc[p])))];
+  document.getElementById('scores').innerHTML = pagesScored.length ?
+    `<table><tr><th>page</th>${axes.map(a=>`<th>${esc(a)}</th>`).join('')}</tr>` +
+    pagesScored.map(p => `<tr><td>${esc(p)}</td>${axes.map(a=>`<td>${esc(sc[p][a] ?? '')}</td>`).join('')}</tr>`).join('') + '</table>'
+    : '<div class="empty">Reviewers post scores here with ops/bin/score &lt;item&gt; &lt;axis&gt; &lt;0-10&gt;.</div>';
+}
+
+let ORG = null;
+fetch('org.json', {cache:'no-store'}).then(r => r.json()).then(d => ORG = d.root).catch(() => {});
+const RECENT_S = 180;   // an actor that logged within 3 minutes counts as working
+
+function renderOrg(s){
+  if (!ORG) return;
+  const live = {};      // actor -> latest activity line
+  s.beads.filter(b => b.status === 'in_progress' && b.assignee).forEach(b => {
+    live[b.assignee] = (b.notes ? b.notes.split('\n').pop() : b.title);
+  });
+  s.events.forEach(e => {
+    if (s.now - Date.parse(e.ts)/1000 < RECENT_S && e.kind !== 'done') live[e.actor] = e.msg;
+  });
+  const doneActors = new Set(s.beads.filter(b => b.status === 'closed' && b.assignee).map(b => b.assignee));
+  s.events.filter(e => e.kind === 'done').forEach(e => doneActors.add(e.actor));
+  const hits = (m, set) => Object.keys(set).filter(a => m.some(p => a.startsWith(p)));
+  let working = 0;
+
+  const node = (n, depth, parent) => {
+    const m = n.match || [];
+    const on = hits(m, live);
+    const done = !on.length && m.length && [...doneActors].some(a => m.some(p => a.startsWith(p)));
+    if (on.length) working++;
+    const kids = (n.children || []).map(c => node(c, depth + 1, n.name)).join('');
+    return `<div class="node d${depth} ${on.length ? 'on' : done ? 'done' : ''}">
+      <div class="card"><div class="top"><b>${esc(n.name)}</b><span class="chip">${esc(n.model)}</span></div>
+        <div class="role">${esc(n.role)}</div>
+        ${parent ? `<div class="rep">reports to → ${esc(parent)}</div>` : ''}
+        <p><em>Purpose</em>${esc(n.purpose)}</p>
+        <p><em>Success</em>${esc(n.success)}</p>
+        <div class="now">${on.map(a => `<div><b style="font:500 11.5px 'JetBrains Mono'">${esc(a)}</b> · ${esc(live[a])}</div>`).join('')}</div>
+      </div>${kids ? `<div class="kids">${kids}</div>` : ''}</div>`;
+  };
+  document.getElementById('org').innerHTML = node(ORG, 0, '');
+  document.getElementById('orgcount').textContent = working + ' working now';
+}
+
+async function tick(){
+  const dot = document.querySelector('.live');
+  try { const s = await (await fetch('/api/state', {cache:'no-store'})).json(); render(s); renderOrg(s); dot.classList.remove('down'); }
+  catch(e){ document.getElementById('clock').textContent = 'reconnecting…'; dot.classList.add('down'); }
+  setTimeout(tick, 2500);
+}
+tick();
+</script>
+</body>
+</html>
