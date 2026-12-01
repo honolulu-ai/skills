@@ -1,0 +1,30 @@
+{
+  "root": {
+    "id": "owner", "name": "You", "role": "Owner · final approver", "model": "human",
+    "match": [],
+    "purpose": "Sets the goal and approves anything outward-facing or hard to reverse.",
+    "success": "Gets a finished, verified result with an honest summary and any gated step as one command.",
+    "children": [
+      {
+        "id": "orchestrator", "name": "Orchestrator", "role": "Main Claude session", "model": "Opus",
+        "match": ["orchestrator"],
+        "purpose": "Runs the workflow, enforces concurrency limits, verifies hand-backs, commits work.",
+        "success": "Every phase completes with no stalled agents; all output committed.",
+        "children": [
+          {
+            "id": "lead", "name": "Lead", "role": "Owns the plan and reviews all work", "model": "Opus",
+            "match": ["lead"],
+            "purpose": "REPLACE: what this role is accountable for.",
+            "success": "REPLACE: observable bar this role must hit.",
+            "children": [
+              { "id": "worker", "name": "Workers", "role": "Execution", "model": "Sonnet", "match": ["worker-"],
+                "purpose": "REPLACE", "success": "REPLACE" },
+              { "id": "reviewer", "name": "Reviewers", "role": "Independent review", "model": "Opus", "match": ["review-"],
+                "purpose": "REPLACE", "success": "REPLACE" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
