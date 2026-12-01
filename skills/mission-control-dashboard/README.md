@@ -6,7 +6,33 @@ Watch a team of Claude agents work in real time. When you ask Claude Code to run
 build, a research sweep, a refactor across many files), it is normally a black box until the end. This skill gives you a
 live dashboard in your browser: who is working, on what, what just finished, what is stuck, and how the work is scoring.
 
-![The mission control dashboard during a demo run](screenshot.png)
+## See it in action
+
+These screenshots are from a real run, not a mockup. Claude was asked to build "Aloha Tech Night", a small 3-page
+website for a made-up Honolulu AI meetup, with a swarm of 8 agents: a designer, two engineers and a writer working in
+parallel, then two reviewers, then two fixers. Every agent reported to mission control as it worked. Start to finish took
+under 5 minutes.
+
+**1. Build: four agents working at once.** Every team card in the org chart glows gold with that agent's latest update,
+the activity feed fills with progress lines, and the first pages appear in the gallery as they're written.
+
+![Build phase: 4 agents working, 0 of 4 tasks done, org chart cards glowing gold](screenshots/1-build.jpg)
+
+**2. Review: findings land live.** Two reviewers score every page on accessibility and clarity. The score table fills in
+as they go, and each problem they find becomes a new task under the team that owns it. Here the clarity reviewer has
+caught the pages disagreeing on how often the meetup happens.
+
+![Review phase: scores filling in, new fix tasks filed under each team](screenshots/2-review.jpg)
+
+**3. Fix round: the loop closes.** The orchestrator settles the facts, and two fixers claim the tasks the reviewers filed.
+8 of 10 tasks are done, and the feed shows each fix as it lands.
+
+![Fix round: two fixers working, 8 of 10 tasks done, all scores posted](screenshots/3-fix-round.jpg)
+
+**4. Done: ready for your approval.** Ship phase, 10 of 10 tasks closed, every card in the org chart marked ✓, and the
+orchestrator's last line confirms the fixes were checked in the files.
+
+![Ship phase: 10 of 10 tasks done and every org chart card marked complete](screenshots/4-done.jpg)
 
 ## What you see
 
@@ -158,6 +184,7 @@ orange, and the org chart fill with ✓ marks as teams finish.
 | Clock says "reconnecting…" | Same as above: the server stopped while the page was open. |
 | `bd: command not found` | Install beads (see Requirements), then try again. |
 | Org chart cards never light up | Agent names don't match the `match` prefixes in `ops/mc/org.json`. E.g. an agent named `dev-1` won't light a card matching `engineer-`. |
+| A finished agent's card is still gold | Normal: a card counts as "working" for 3 minutes after that agent's last update, then turns ✓. |
 | A card shows ✓ before the agent started | Something logged under that agent's name early. Setup steps should be logged as `orchestrator`. |
 | Port already in use | Setup picks a free port automatically; to choose one, rerun init with `--port 8800`. |
 | I want to see it on my phone | It only runs on your computer (localhost). Ask Claude for a screenshot instead. |
